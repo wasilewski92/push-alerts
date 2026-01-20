@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Notifications API Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+        }
+        button {
+            padding: 15px 30px;
+            margin: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            background-color: #0366d6;
+            color: white;
+        }
+        button:hover {
+            background-color: #0256c7;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        #status {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 5px;
+            background-color: #f6f8fa;
+        }
+    </style>
+</head>
+<body>
+    <h1>Web Notifications API Test</h1>
+    
+    <button id="requestPermission">Poproś o uprawnienia</button>
+    <button id="sendNotification" disabled>Wyślij powiadomienie</button>
+    
+    <div id="status">
+        Status uprawnień: <strong id="permissionStatus">nieznany</strong>
+    </div>
+
+    <script>
+        const requestButton = document.getElementById('requestPermission');
+        const sendButton = document.getElementById('sendNotification');
+        const permissionStatus = document.getElementById('permissionStatus');
+
+        // Sprawdź początkowy status uprawnień
+        function updatePermissionStatus() {
+            if (!('Notification' in window)) {
+                permissionStatus.textContent = 'Notifications API nie jest wspierane';
+                return;
+            }
+            
+            permissionStatus.textContent = Notification.permission;
+            
+            if (Notification.permission === 'granted') {
+                sendButton.disabled = false;
+            } else {
+                sendButton.disabled = true;
+            }
+        }
+
+        // Poproś o uprawnienia
+        requestButton.addEventListener('click', async () => {
+            if (!('Notification' in window)) {
+                alert('Twoja przeglądarka nie wspiera Web Notifications API');
+                return;
+            }
+            
+            try {
+                const permission = await Notification.requestPermission();
+                updatePermissionStatus();
+                
+                if (permission === 'granted') {
+                    alert('Uprawnienia przyznane!');
+                } else if (permission === 'denied') {
+                    alert('Uprawnienia odrzucone');
+                }
+            } catch (error) {
+                console.error('Błąd podczas prośby o uprawnienia:', error);
+            }
+        });
+
+        // Wyślij powiadomienie
+        sendButton.addEventListener('click', () => {
+            if (Notification.permission === 'granted') {
+                const notification = new Notification('Testowe powiadomienie', {
+                    body: 'To jest treść powiadomienia z GitHub Pages!'
+                });
+                
+                notification.onclick = () => {
+                    console.log('Kliknięto w powiadomienie');
+                    window.focus();
+                    notification.close();
+                };
+                
+                notification.onerror = (error) => {
+                    console.error('Błąd powiadomienia:', error);
+                };
+            } else {
+                alert('Najpierw przyznaj uprawnienia do powiadomień');
+            }
+        });
+
+        // Aktualizuj status przy załadowaniu strony
+        updatePermissionStatus();
+    </script>
+</body>
+</html>
